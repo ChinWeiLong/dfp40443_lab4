@@ -3,6 +3,8 @@ require_once __DIR__ . '/security.php';
 $errors = [];
 $success = false;
 $name = trim((string) filter_input(INPUT_POST, 'name'));
+$emailInput = trim((string) filter_input(INPUT_POST, 'email'));
+$email = filter_var($emailInput, FILTER_VALIDATE_EMAIL);
 $rating = filter_input(INPUT_POST, 'rating', FILTER_VALIDATE_INT, [
     'options' => ['min_range' => 1, 'max_range' => 5],
 ]);
@@ -20,6 +22,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!isCorrectCaptcha(trim((string) filter_input(INPUT_POST, 'captcha')))) {
         $errors[] = 'Jawapan CAPTCHA salah.';
     }
+    if ($email === false) {
+        $errors[] = 'Isi alamat email yang sah.';
+    }
     $success = $errors === [];
 }
 ?>
@@ -34,7 +39,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <body>
     <h1>Maklum Balas Kursus</h1>
     <?php if ($success): ?>
-        <p>Terima kasih, <?= escape($name) ?>. Penilaian anda: <?= $rating ?>.</p>
+        <p>Terima kasih, <?= escape($name) ?> (<?= escape($email) ?>). Penilaian anda: <?= $rating ?>.</p>
     <?php else: ?>
         <?php foreach ($errors as $error): ?>
             <p style="color: red"><?= escape($error) ?></p>
@@ -42,6 +47,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <form method="post">
             <input type="hidden" name="token" value="<?= csrfToken() ?>">
             <p>Nama: <input name="name" value="<?= escape($name) ?>"></p>
+            <p>Email: <input name="email" value="<?= escape($emailInput) ?>"></p>
             <p>Penilaian (1–5):
                 <input name="rating" value="<?= escape((string) $rating) ?>">
             </p>
